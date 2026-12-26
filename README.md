@@ -24,6 +24,7 @@ Every sound is a real recording from Freesound, trimmed and re-encoded.
 - Bat: [Hitting baseball w. wooden bat.wav](https://freesound.org/people/CGEffex/sounds/93136/) by CGEffex ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), four hits cut out
 - Glove: [Baseball Into Glove.aif](https://freesound.org/people/keus92/sounds/432502/) by keus92 (CC0)
 - Umpire: [American Baseball The Umpire.wav](https://freesound.org/people/jcookvoice/sounds/625473/) by jcookvoice (CC0)
+- Strikeout ding: [Glass Ding](https://freesound.org/people/LoafDV/sounds/554803/) by LoafDV (CC BY 4.0)
 - Organ: [baseball organ](https://freesound.org/people/treblebooster/sounds/151373/), recorded at Wrigley Field, by treblebooster (CC0)
 - Home run crowd: [Crowd and field noise before and during homerun hit](https://freesound.org/people/bmadore/sounds/691975/) by bmadore (CC0)
 - Applause: [BaseballGameApplause.wav](https://freesound.org/people/eeease/sounds/354056/) by eeease (CC0)

@@ -1,7 +1,7 @@
 // Offline support. Pages come from the network first so updates arrive; the stored copy is used only offline.
 // Football Dice (fd-) and Basketball Dice (bd-) are on the same address (thegabster00.github.io), so only ever delete this app's own caches (bsb-...).
-const V = 'bsb-v3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './sounds/bat.mp3', './sounds/glove.mp3', './sounds/ump.mp3', './sounds/organ.mp3', './sounds/homer.mp3', './sounds/cheer.mp3', './sounds/groan.mp3', './sounds/dice.mp3', './sounds/chant.mp3', './sounds/charge.mp3', './sounds/claps.mp3', './sounds/tell.mp3', './sounds/stretch.mp3', './sounds/bugle.mp3'];
+const V = 'bsb-v4';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './sounds/bat.mp3', './sounds/glove.mp3', './sounds/ump.mp3', './sounds/ding.mp3', './sounds/organ.mp3', './sounds/homer.mp3', './sounds/cheer.mp3', './sounds/groan.mp3', './sounds/dice.mp3', './sounds/chant.mp3', './sounds/charge.mp3', './sounds/claps.mp3', './sounds/tell.mp3', './sounds/stretch.mp3', './sounds/bugle.mp3'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

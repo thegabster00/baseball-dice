@@ -132,6 +132,12 @@ button.lt{background:var(--panel)}
 .it.t0{animation:il .55s cubic-bezier(.2,.9,.3,1) both;border-bottom:4px solid var(--a)}.it.t1{animation:ir .55s cubic-bezier(.2,.9,.3,1) .12s both;border-top:4px solid var(--a)}@keyframes il{from{transform:translateX(-100%)}}@keyframes ir{from{transform:translateX(100%)}}
 .toss{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;animation:toss 2.3s .5s both}.toss .bl{width:100%;height:100%;display:block}@keyframes toss{0%{transform:scale(0)}14%{transform:scale(1)}24%{transform:translateY(14px) scale(1.060,.92)}34%{transform:none}40%{transform:translateY(12px) scale(1.060,.92);animation-timing-function:cubic-bezier(.1,.7,.3,1)}100%{transform:translateY(-62vh) rotate(500deg) scale(1.5)}}
 .intro p{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:#fff;font-weight:600;font-size:17px;animation:msg 2.8s both}.intro p span{display:inline-block;background:#0e0d0d;padding:6px 16px;border-radius:99px}
+.slam{position:fixed;inset:0;z-index:19;pointer-events:none;display:grid;place-items:center;text-align:center;color:#fff;transition:opacity .3s;animation:slamin .25s both}.slam.out{opacity:0}
+.slam strong{display:block;font-weight:800;line-height:.92;letter-spacing:-.03em;font-size:min(25vw,24vh);text-shadow:0 .05em 0 rgba(0,0,0,.35)}.slam strong span{display:block;animation:slamhit .5s cubic-bezier(.2,1.6,.4,1) both}.slam strong span+span{animation-delay:.18s;color:#ffd34d}
+.slam em{display:block;font:800 clamp(22px,7vw,44px)/1.1 "DM Sans",sans-serif;margin-bottom:6px}.slam p{margin:.5em 0 0;font-weight:700;font-size:clamp(20px,5vw,34px)}.slam .lg{transform:scale(1.8);margin:0 0 26px}
+@keyframes slamin{from{opacity:0}}@keyframes slamhit{from{opacity:0;transform:scale(2.4)}}
+@media(orientation:landscape){.slam strong{font-size:min(13.5vw,30vh)}.slam strong span{display:inline-block}}
+@media(prefers-reduced-motion:reduce){.slam,.slam strong span{animation:none}}
 @media(min-width:700px){.intro{grid-template-rows:none;grid-template-columns:1fr 1fr}.it.t0{border-bottom:0;border-right:4px solid var(--a)}.it.t1{border-top:0;border-left:4px solid var(--a)}}
 @media(prefers-reduced-motion:reduce){.msg span,.bnr{animation:none}}
 .calls{display:grid;gap:8px}.calls button{text-align:left;font-weight:400;padding:12px 16px;line-height:1.4}.calls b{display:block;font-size:18px}.lkb{min-height:50px}.lkb small{display:block;font-weight:400;font-size:13px}.grid .cl:disabled{opacity:.28}
@@ -263,7 +269,7 @@ const NAME={shift:'Shift',in:'Infield in',dp:'Double-play depth',hr:'Hit-and-run
 // MLB teams (looks only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['ari','ARI','Arizona Diamondbacks','#A71930','#E3D4AD'],['atl','ATL','Atlanta Braves','#CE1141','#13274F'],['bal','BAL','Baltimore Orioles','#DF4601','#111111'],['bos','BOS','Boston Red Sox','#BD3039','#0C2340'],['chc','CHC','Chicago Cubs','#0E3386','#CC3433'],['chw','CWS','Chicago White Sox','#27251F','#C4CED4'],['cin','CIN','Cincinnati Reds','#C6011F','#111111'],['cle','CLE','Cleveland Guardians','#00385D','#E50022'],['col','COL','Colorado Rockies','#333366','#C4CED4'],['det','DET','Detroit Tigers','#0C2340','#FA4616'],['hou','HOU','Houston Astros','#002D62','#EB6E1F'],['kc','KC','Kansas City Royals','#004687','#BD9B60'],['laa','LAA','Los Angeles Angels','#BA0021','#003263'],['lad','LAD','Los Angeles Dodgers','#005A9C','#EF3E42'],['mia','MIA','Miami Marlins','#0077C8','#EF3340'],['mil','MIL','Milwaukee Brewers','#12284B','#FFC52F'],['min','MIN','Minnesota Twins','#002B5C','#D31145'],['nym','NYM','New York Mets','#002D72','#FF5910'],['nyy','NYY','New York Yankees','#0C2340','#C4CED4'],['oak','ATH','Athletics','#003831','#EFB21E'],['phi','PHI','Philadelphia Phillies','#E81828','#002D72'],['pit','PIT','Pittsburgh Pirates','#27251F','#FDB827'],['sd','SD','San Diego Padres','#2F241D','#FFC425'],['sf','SF','San Francisco Giants','#FD5A1E','#27251F'],['sea','SEA','Seattle Mariners','#0C2C56','#00A39B'],['stl','STL','St. Louis Cardinals','#C41E3A','#0C2340'],['tb','TB','Tampa Bay Rays','#092C5C','#8FBCE6'],['tex','TEX','Texas Rangers','#003278','#C0111F'],['tor','TOR','Toronto Blue Jays','#134A8E','#E8291C'],['wsh','WSH','Washington Nationals','#AB0003','#14225A']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='3 (Dec 26)';
+const APPV='4 (Dec 26)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -419,6 +425,13 @@ function intro(){snd('organ');if(matchMedia('(prefers-reduced-motion: reduce)').
   d.innerHTML=[0,1].map(t=>`<div class="it t${t}" style="background:${c(t)[0]};--a:${c(t)[1]}">${logo(S.mlb[t])}<b>${nm(t)}</b>${S.names[t]===(t?'Home':'Away')?'':`<span>${t?'Home':'Away'}</span>`}</div>`).join('')+`<div class="toss">${BALL}</div><p><span>Play ball! ${S.n} innings</span></p>`;
   document.body.append(d);const off=()=>{if(d.classList.contains('out'))return;d.classList.add('out');if(fxEnd>performance.now()){fxEnd=0;think()}setTimeout(()=>d.remove(),350);removeEventListener('pointerdown',off,true);clearTimeout(tm)},tm=setTimeout(off,2900);setTimeout(()=>addEventListener('pointerdown',off,true),50)}
 
+// A grand slam takes over the whole screen in the team's colours. Tap to put it away.
+function slamShow(f){const t=f.t,m=S.mlb&&TM[S.mlb[t]],bg=m?m[3]:t?'#22408c':'#b3271e',d=document.createElement('div'),won=f.win!=null;document.querySelectorAll('.slam').forEach(e=>e.remove());
+  d.className='slam';d.setAttribute('role','status');d.style.background=bg;
+  d.innerHTML=`<div>${logo(S.mlb&&S.mlb[t])}${won&&t?'<em>WALK-OFF</em>':''}<strong><span>GRAND</span> <span>SLAM!</span></strong><p>${won?`${nm(t)} win it!`:`Four runs for ${nm(t)}`}</p></div>`;
+  document.body.append(d);if(!won)party(t);fxEnd=Math.max(fxEnd,performance.now()+3400);
+  const off=()=>{if(d.classList.contains('out'))return;d.classList.add('out');if(fxEnd>performance.now()){fxEnd=0;think()}setTimeout(()=>d.remove(),350);removeEventListener('pointerdown',off,true);clearTimeout(tm)},tm=setTimeout(off,3500);setTimeout(()=>addEventListener('pointerdown',off,true),300)}
+
 /* ---------- the ball and runners on the field ---------- */
 // fx describes what just happened: the result (x), where the ball went (to), who ran (m, or run for a steal or a send), and the words to show.
 let fx=null,fxId=0,fxEnd=0;
@@ -427,8 +440,8 @@ const man=(x,y,c,o=1)=>`<g transform="translate(${x} ${y})" opacity="${o}"><elli
 const along=p=>{const i=Math.min(3,Math.floor(p)),k=p-i,a=BASE[i],b=BASE[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
 function play(f){const id=++fxId,on=tab==='game',g=on&&document.querySelector('.stage .fx'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,x=f.x,rn=on&&document.querySelector('.stage .rn');
   const good=f.t===1; // the home crowd is happy when the home team bats well
-  const crowd=()=>{if(x==='H')snd(good?'homer':'groan',good?1:.7);else if(f.runs)snd(good?'cheer':'groan',good?1:.6);else if(x==='K'||f.dp||(f.run&&!f.safe))snd(good?'groan':'cheer',.55);else if('DT'.includes(x||'-'))snd(good?'cheer':'groan',.6)};
-  const finale=()=>{if(f.win!=null){party(f.win);const w=S.names[f.win]+' win it';if(f.win===1&&f.t===1&&(f.runs||x)){snd('homer');banner(f.slam?'WALK-OFF GRAND SLAM!':x==='H'?'WALK-OFF HOMER!':'WALK-OFF!',w)}else{if(f.win===1)snd('homer',.9,.3);if(S.st[1-f.win].h===0)banner('NO-HITTER!',S.names[f.win]+' didn’t allow a hit')}}else if(f.slam)banner('GRAND SLAM!',`Four runs for ${S.names[f.t]}`)};
+  const crowd=()=>{if(f.slam){snd('homer',1.15);snd('cheer',1.2,.5)}else if(x==='H')snd(good?'homer':'groan',good?1:.7);else if(f.runs)snd(good?'cheer':'groan',good?1:.6);else if(x==='K'||f.dp||(f.run&&!f.safe))snd(good?'groan':'cheer',.55);else if('DT'.includes(x||'-'))snd(good?'cheer':'groan',.6)};
+  const finale=()=>{if(f.win!=null){party(f.win);const w=S.names[f.win]+' win it';if(f.win===1&&f.t===1&&(f.runs||x)){if(!f.slam){snd('homer');banner(x==='H'?'WALK-OFF HOMER!':'WALK-OFF!',w)}}else{if(f.win===1)snd('homer',.9,.3);if(S.st[1-f.win].h===0)banner('NO-HITTER!',S.names[f.win]+' didn’t allow a hit')}}if(f.slam)slamShow(f)};
   if(!g){if(f.win!=null)finale();return}
   const seg=[],add=(a,b,t,up,s,v)=>seg.push({a,b,t,up,s,v}),C=.95*(f.win!=null?1.3:1),slow=f.win!=null?1.35:1;
   if(f.pitch||f.steal)add(MOUND,HOME,330,0,x&&!'KB'.includes(x)?'bat':'glove');

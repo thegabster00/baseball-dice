@@ -281,7 +281,7 @@ function logo(ab){const t=TM[ab];if(!t)return '';
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2600)}
 // Every play goes through here: remember where we were, do it, save, redraw, then animate what happened (fx).
 function act(fn){if(!cAct)undo.push(JSON.stringify(S));if(undo.length>200)undo.shift();const was=S.phase,sc=S.score.slice(),st0=S.st.map(x=>({...x})),h0=S.h,i0=S.i,b0=S.b;fx=null;fn();swing(sc,st0,h0!==S.h);
-  if(S.phase==='bat'||S.phase==='over'){const l=S.log[S.log.length-1];if(l)l.wp=+homeWP().toFixed(3)}
+  if(S.phase==='bat'||S.phase==='over'){const l=S.log.filter(e=>e.team!=null&&!e.t.startsWith('Final:')).pop();if(l)l.wp=+homeWP().toFixed(3)}
   syncHist();save();render();const won=S.phase==='over'&&was!=='over',f=fx||{};
   if(won)f.win=S.score[0]>S.score[1]?0:1;f.msgs=news(sc,h0,i0,b0,won);f.sc=sc;f.t=h0;if(fx||won||f.msgs.length)play(f)}
 // A finished game is saved once; undoing past the last out takes it back out.

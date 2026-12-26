@@ -29,3 +29,9 @@ Every sound is a real recording from Freesound, trimmed and re-encoded.
 - Applause: [BaseballGameApplause.wav](https://freesound.org/people/eeease/sounds/354056/) by eeease (CC0)
 - Unhappy crowd: [S30-19 Unhappy baseball crowd.wav](https://freesound.org/people/craigsmith/sounds/675066/) by craigsmith (CC0)
 - Dice: [Rolling Dice](https://freesound.org/people/qubodup/sounds/189321/) by qubodup (CC0)
+- Rally clapping: [bb-clapRhm.mp3](https://freesound.org/people/jasinski/sounds/18364/) by jasinski (CC0)
+- Bugle: [Baseball cavalry sting short sustain.wav](https://freesound.org/people/vckhaze/sounds/380695/) by vckhaze (CC0)
+- "Let's go" chant: [WALLA Ballpark Let's Go Organ](https://freesound.org/people/AshFox/sounds/191923/) by AshFox ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), trimmed, noise reduced
+- William Tell organ: [WALLA Ballpark Cheer William Tell Overture Organ](https://freesound.org/people/AshFox/sounds/191915/) by AshFox (CC BY 3.0), trimmed, noise reduced
+- 7th-inning stretch: [WALLA Ballpark Organ Take Me Out to the Ballgame](https://freesound.org/people/AshFox/sounds/191927/) by AshFox (CC BY 3.0), trimmed, noise reduced
+- Charge: [twocharges.mp3](https://freesound.org/people/edbles/sounds/112283/) by edbles (CC BY 3.0), trimmed

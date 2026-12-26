@@ -2,7 +2,7 @@
 
 A two-player baseball game played with real dice, for one shared iPhone or iPad. You can also play the computer. It is a follow-up to Football Dice and Basketball Dice, with its own rules. Fan-made, and not affiliated with Major League Baseball or The Board Haus.
 
-The batter picks a side of the field, the defense may answer with a call, then the batter rolls: the white die picks the row, and one or two black dice pick the column. The app moves the runners and keeps the line score, box score and all-time records. The full rules are on the Rules tab.
+Each side can make a call before the roll. Then the batter rolls: the white die picks the row, and one or two black dice pick the column. The app moves the runners and keeps the line score, box score and all-time records. The full rules are on the Rules tab.
 
 ## Install on iPhone or iPad
 

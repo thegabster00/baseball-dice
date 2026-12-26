@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9b4f"/><stop offset="1" stop-color="#1f5a3a"/></linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".45"/></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <path d="M256 6L506 256L256 506L6 256Z" fill="#c98a55"/><path d="M256 62L450 256L256 450L62 256Z" fill="#3f9b4f"/>
+  <g fill="#fff"><path d="M256 14l24 24-24 24-24-24ZM474 232l24 24-24 24-24-24ZM38 232l24 24-24 24-24-24ZM232 450h48v24l-24 24-24-24Z"/></g>
+  <g transform="translate(256 256) rotate(-9) scale(1.02)" filter="url(#sh)">
+    <rect x="-128" y="-128" width="256" height="256" rx="52" fill="#17211c"/>
+    <g fill="#f8f4ee"><circle cx="-72" cy="-72" r="23"/><circle cx="72" cy="-72" r="23"/><circle cx="-72" cy="72" r="23"/><circle cx="72" cy="72" r="23"/></g>
+    <circle r="50" fill="#fff"/>
+    <g fill="none" stroke="#b3201a" stroke-width="6" stroke-dasharray="7 4"><path d="M-37-33Q-10 0-37 33M37-33Q10 0 37 33"/></g>
+  </g>
+</svg>

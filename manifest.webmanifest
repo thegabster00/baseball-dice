@@ -1,0 +1,16 @@
+{
+  "name": "Baseball Dice",
+  "short_name": "Baseball Dice",
+  "description": "A two-player baseball game with real dice. Tap the square you roll; runners, outs, runs and a full box score are tracked for you.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f5a3a",
+  "theme_color": "#1f5a3a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -262,7 +262,7 @@ const NAME={two:'Fastball',one:'Curveball',hr:'Hit-and-run',bunt:'Bunt'};
 // MLB teams (looks only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['ari','ARI','Arizona Diamondbacks','#A71930','#E3D4AD'],['atl','ATL','Atlanta Braves','#CE1141','#13274F'],['bal','BAL','Baltimore Orioles','#DF4601','#111111'],['bos','BOS','Boston Red Sox','#BD3039','#0C2340'],['chc','CHC','Chicago Cubs','#0E3386','#CC3433'],['chw','CWS','Chicago White Sox','#27251F','#C4CED4'],['cin','CIN','Cincinnati Reds','#C6011F','#111111'],['cle','CLE','Cleveland Guardians','#00385D','#E50022'],['col','COL','Colorado Rockies','#333366','#C4CED4'],['det','DET','Detroit Tigers','#0C2340','#FA4616'],['hou','HOU','Houston Astros','#002D62','#EB6E1F'],['kc','KC','Kansas City Royals','#004687','#BD9B60'],['laa','LAA','Los Angeles Angels','#BA0021','#003263'],['lad','LAD','Los Angeles Dodgers','#005A9C','#EF3E42'],['mia','MIA','Miami Marlins','#0077C8','#EF3340'],['mil','MIL','Milwaukee Brewers','#12284B','#FFC52F'],['min','MIN','Minnesota Twins','#002B5C','#D31145'],['nym','NYM','New York Mets','#002D72','#FF5910'],['nyy','NYY','New York Yankees','#0C2340','#C4CED4'],['oak','ATH','Athletics','#003831','#EFB21E'],['phi','PHI','Philadelphia Phillies','#E81828','#002D72'],['pit','PIT','Pittsburgh Pirates','#27251F','#FDB827'],['sd','SD','San Diego Padres','#2F241D','#FFC425'],['sf','SF','San Francisco Giants','#FD5A1E','#27251F'],['sea','SEA','Seattle Mariners','#0C2C56','#00A39B'],['stl','STL','St. Louis Cardinals','#C41E3A','#0C2340'],['tb','TB','Tampa Bay Rays','#092C5C','#8FBCE6'],['tex','TEX','Texas Rangers','#003278','#C0111F'],['tor','TOR','Toronto Blue Jays','#134A8E','#E8291C'],['wsh','WSH','Washington Nationals','#AB0003','#14225A']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='7 (Dec 26)';
+const APPV='8 (Dec 26)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -323,7 +323,7 @@ function callErr(){const {x,tag,k,lg,sn,...r}=S.er;Object.assign(S,copy(r),{er:n
 // The batter's result: update the bases, outs, score and stats, and work out what to show.
 function result(x,tag,o2={}){const o=S.h,d=1-o;
   // A home run waits while the defense decides whether to try and rob it.
-  if(x==='H'&&!o2.rob&&S.rob[d]>0){const side=Math.floor(Math.random()*3);S.pend={tag,k:o2.k,to:spot('H',side),side};S.phase='rob';fx={x:'F',to:S.pend.to,b0:S.b,m:[],pitch:true,say:'TO THE WALL!'};return}
+  if(x==='H'&&!o2.rob&&S.rob[d]>0){const side=Math.floor(Math.random()*3);S.pend={tag,k:o2.k,to:spot('H',side),side};S.phase='rob';fx={x:'F',to:S.pend.to,b0:S.b,m:[],pitch:true,say:'TO THE WALL!',wall:1};return}
   const s=S.st[o],b0=S.b,q=moves(x,S.outs,S.b,S.sign),risp=S.b>1,hit='SDTH'.includes(x),ab=!['B','BU'].includes(x);
   if(x==='J'&&!q.dp)x='G';
   S.er=o2.k&&!o2.err&&!o2.rob&&S.ec[o]>0&&'GJFP'.includes(x)?before(x,tag,o2.k):null;
@@ -441,9 +441,9 @@ const MOUND=[75,72];
 const man=(x,y,c,o=1)=>`<g transform="translate(${x} ${y})" opacity="${o}"><ellipse cy="1.6" rx="3" ry="1.2" fill="#000" fill-opacity=".3"/><circle r="2.9" fill="${c}" stroke="#fff" stroke-width=".9"/></g>`;
 const along=p=>{const i=Math.min(3,Math.floor(p)),k=p-i,a=BASE[i],b=BASE[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
 function play(f){const id=++fxId,on=tab==='game',g=on&&document.querySelector('.stage .fx'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,x=f.x,rn=on&&document.querySelector('.stage .rn');if(x||f.steal||f.run||f.pick)hush();
-  // Cheers for whoever just did something good. Against the computer the crowd is on your side.
+  // Cheers for whoever just did something good. On an ordinary out the umpire's call stands alone. Against the computer the crowd is on your side.
   const yay=t=>!S.cpu||t!==S.cpu.t,cheers=(t,n,v)=>yay(t)?snd(n,v):snd('groan',.7),d=1-f.t;
-  const crowd=()=>{if(f.sad)snd(yay(f.t)?'groan':'cheer',1);else if(f.slam){cheers(f.t,'homer',1.15);if(yay(f.t))snd('cheer',1.2,.5)}else if(x==='H')cheers(f.t,'homer',1);else if(f.robd)cheers(d,'homer',1);else if(f.runs||'DT'.includes(x||'-')||f.steal&&f.safe)cheers(f.t,'cheer',1);else if(f.dp||f.steal||f.pick&&!f.safe||f.run&&!f.pick&&!f.safe)cheers(d,'cheer',.9);else if(x==='K')cheers(d,'cheer',.5)};
+  const crowd=()=>{if(f.sad){if(yay(f.t))snd('groan',1,x==='K'?1.7:1.2)}else if(f.slam){cheers(f.t,'homer',1.15);if(yay(f.t))snd('cheer',1.2,.5)}else if(x==='H')cheers(f.t,'homer',1);else if(f.robd)cheers(d,'homer',1);else if(f.runs||'DT'.includes(x||'-')||f.steal&&f.safe)cheers(f.t,'cheer',1);};
   const finale=()=>{const wo=f.win===1&&f.t===1&&(f.runs||x),N=nm(f.t);
     if(f.win!=null){party(f.win);if(!wo&&f.win===1)snd('homer',.9,.3);if(!wo&&S.st[1-f.win].h===0)banner('NO-HITTER!',S.names[f.win]+' didn’t allow a hit',f.win);if(wo&&x!=='H'){snd('homer');banner('WALK-OFF!',S.names[1]+' win it',1)}}
     const em=wo?'WALK-OFF':'',sub=wo?`${N} win it!`:'';
@@ -479,15 +479,16 @@ function play(f){const id=++fxId,on=tab==='game',g=on&&document.querySelector('.
       if(p===0&&e<start)continue;const q=along(Math.min(p,3.999));h+=man(q[0],q[1],c,f.pick&&dead&&e>end?.2:1)}
     const s=seg.find(s=>e<s.t1);if(s&&!still){const k=(e-s.t0)/s.t,z=Math.sin(Math.PI*k)*s.up*(x==='H'&&s.a===HOME?1:1),px=s.a[0]+(s.b[0]-s.a[0])*k,py=s.a[1]+(s.b[1]-s.a[1])*k,r=1.7+z*.05;h+=`<ellipse cx="${px}" cy="${py+.8}" rx="${r}" ry="${r*.5}" fill="#000" fill-opacity=".3"/><circle cx="${px}" cy="${py-z}" r="${r}" fill="#fff" stroke="#b3201a" stroke-width=".35"/>`}
     else if(x&&'SDT'.includes(x)&&e<end)h+=`<circle cx="${f.to[0]}" cy="${f.to[1]}" r="1.5" fill="#fff" stroke="#b3201a" stroke-width=".35"/>`;
-    if(e>=Math.min(end,T)&&!landed){landed=true;reveal();if(x==='K')snd('k3',.9,.1);else if(f.run)snd(f.safe?'safe':'out',.9);else if(f.dp)snd('out',.8);crowd();finale();if(f.jam)snd(f.jam[0],1,f.jam[1]);flash(f.msgs||[])}
+    if(e>=Math.min(end,T)&&!landed){landed=true;reveal();// the umpire's call
+      const call=x==='K'?'k3':x==='B'?'ball4':x==='E'?'safe':f.run?(f.safe?'safe':'out'):f.wall?'':/^(G|J|F|P|BU|BP)$/.test(x||'')?'out':'';if(call)snd(call,1,.12);crowd();finale();if(f.jam)snd(f.jam[0],1,f.jam[1]);flash(f.msgs||[])}
     if(landed&&f.say){const k=Math.min(1,(e-Math.min(end,T))/T3),o=k<.7?1:(1-k)/.3;if(o>0)h+=`<text x="75" y="${34-k*4}" class="${f.runs?'up':''}" fill-opacity="${o}" stroke-opacity="${o}" ${f.say.length>16?'textLength="138" lengthAdjust="spacingAndGlyphs"':''}>${f.say}</text>`}
     if(e<Math.min(end,T)+T3||e<end){g.innerHTML=h;requestAnimationFrame(step)}else{g.innerHTML='';if(rn)rn.style.display=''}})(t0)}
 
 /* ---------- sounds: every one is a recording (credits on the Rules tab) ---------- */
 let ac=null,lim=null;const SND='sounds/';
-// m: music, one at a time. takes: where each version starts, in seconds. len: how long it runs. fade: seconds to fade out at the end.
+// m: music, one at a time. v: a voice, so its pitch moves a little each time. takes: where each version starts, in seconds. len: how long it runs. fade: seconds to fade out at the end.
 const REC={chant:{f:'chant',takes:[0,7.3],len:7.2,gain:.9,fade:.6,m:1},charge:{f:'charge',takes:[0],len:5.5,gain:.8,fade:.5,m:1},claps:{f:'claps',takes:[0],len:4,gain:.9,fade:.4,m:1},tell:{f:'tell',takes:[0],len:8.6,gain:.8,fade:1.5,m:1},stretch:{f:'stretch',takes:[0],len:16.8,gain:.8,fade:2.5,m:1},bugle:{f:'bugle',takes:[0],len:2.95,gain:.7,m:1},turn:{f:'organ',takes:[0],len:5.5,gain:.7,fade:1.5,m:1},
-  bat:{f:'bat',takes:[0,.8,1.6,2.4],len:.6,gain:1},glove:{f:'glove',takes:[0,.6,1.2,1.8],len:.4,gain:.7},safe:{f:'umpire',takes:[0,7.5],len:2,gain:.75},out:{f:'umpire',takes:[2.5],len:2.4,gain:.7},k3:{f:'umpire',takes:[5],len:2.2,gain:.8},
+  bat:{f:'bat',takes:[0,.8,1.6,2.4],len:.6,gain:1},glove:{f:'glove',takes:[0,.6,1.2,1.8],len:.4,gain:.7},safe:{f:'ump',takes:[6.5],len:.8,gain:.45,v:1},out:{f:'ump',takes:[0],len:1.6,gain:.42,v:1},k3:{f:'ump',takes:[2],len:2.1,gain:.5,v:1},ball4:{f:'ump',takes:[4.5],len:1.6,gain:.5,v:1},
   organ:{f:'organ',takes:[0],len:9,gain:.85,fade:2},cheer:{f:'cheer',takes:[0],len:5,gain:1.1,fade:1.5},homer:{f:'homer',takes:[0],len:11,gain:1,fade:2},groan:{f:'groan',takes:[0],len:3.2,gain:.85,fade:1},dice:{f:'dice',takes:[0,1,2,3],len:.52,gain:1}};
 const muted=()=>!!ls.get('bsb.mute');
 // iPhones only start sound from a tap, so every tap makes sure it's awake. 'playback' is heard even when the side switch is on silent
@@ -509,7 +510,7 @@ function jam(sc,h0,i0,b0){if(S.phase==='over')return null;const mine=!S.cpu||S.h
   else if(cool&&S.phx&&S.pr&&!S.ans&&fx&&/PINCH/.test(fx.say))n='claps';else if(cool&&S.b&6&&!(b0&6))n=once('r',Math.random()<.6?'chant':'claps');
   return n&&[n,fx&&(fx.say||'').startsWith('PINCH')?.2:2.2]}
 function snd(n,vol=1,delay=0){if(window.__snd)window.__snd.push(n);if(!ac||muted()||document.visibilityState!=='visible')return;const r=REC[n];if(!r.b){if(n==='organ')r.want=[[n,vol],performance.now()];return}
-  try{let k=Math.floor(Math.random()*r.takes.length);if(r.takes.length>1&&k===r.last)k=(k+1)%r.takes.length;r.last=k;const t=ac.currentTime+.01+delay,b=ac.createBufferSource(),g=ac.createGain(),v=r.gain*vol;b.buffer=r.b;g.gain.setValueAtTime(v,t);if(r.fade){g.gain.setValueAtTime(v,t+r.len-r.fade);g.gain.linearRampToValueAtTime(0,t+r.len)}b.connect(g);g.connect(lim);b.start(t,r.takes[k],r.len);if(r.m){hush();tune={b,g};jamAt=performance.now()}
+  try{let k=Math.floor(Math.random()*r.takes.length);if(r.takes.length>1&&k===r.last)k=(k+1)%r.takes.length;r.last=k;const t=ac.currentTime+.01+delay,b=ac.createBufferSource(),g=ac.createGain(),v=r.gain*vol;b.buffer=r.b;if(r.v)b.playbackRate.value=.97+Math.random()*.06;g.gain.setValueAtTime(v,t);if(r.fade){g.gain.setValueAtTime(v,t+r.len-r.fade);g.gain.linearRampToValueAtTime(0,t+r.len)}b.connect(g);g.connect(lim);b.start(t,r.takes[k],r.len);if(r.m){hush();tune={b,g};jamAt=performance.now()}
     if(r.now)try{r.now.stop()}catch(e){}if(['organ','cheer','homer','groan'].includes(n))r.now=b}catch(e){}}
 
 /* ---------- actions ---------- */

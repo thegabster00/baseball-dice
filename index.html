@@ -214,6 +214,10 @@ body{transition:background .3s}
 @media(orientation:portrait) and (max-width:480px){.sit{margin:0}.duo button{font-size:13.500px;min-height:42px}.prompt{padding:12px}.play .row{margin:2px 0}.calls.two button{padding:8px 11px;font-size:13px}.in1 b{font-size:15px}}
 @media(orientation:portrait) and (max-width:480px) and (max-height:700px){.play .calls button{padding:6px 11px;font-size:13px}.sit button,.duo button{min-height:36px}.play{--fh:clamp(84px,calc(var(--h) - 476px),200px)}.info .res small{display:none}}
 .sit .nt b{display:inline;background:none;box-shadow:none;color:inherit;padding:0;margin:0;font-size:inherit;letter-spacing:0;line-height:inherit;width:auto}
+.lk{background:var(--panel);color:var(--ink);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px 24px}.card .lk{padding:0}
+.lk p{margin:0;font-size:14px}.lkr>p{display:flex;justify-content:space-between;gap:10px}.lkr>p:first-child{font-size:16px}.lkr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lkr>p.lke{font-size:12px;color:var(--mut)}
+.lkbar{position:relative;height:8px;border-radius:8px;margin:10px 8px;background:var(--line)}.lkbar:before{content:'';position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;background:var(--mut);opacity:.6}.lkbar i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--ink)}
+.lkx{grid-column:1/-1}.lkx p+p{color:var(--mut);margin-top:4px}.lkl{list-style:none;margin:4px 0 0;padding:0}.lkl li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.lkl li:first-child{border:0}.lkl li span:last-child{white-space:nowrap;font-weight:700}
 </style>
 </head>
 <body>
@@ -262,7 +266,7 @@ const NAME={two:'Fastball',one:'Curveball',hr:'Hit-and-run',bunt:'Bunt'};
 // MLB teams (looks only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['ari','ARI','Arizona Diamondbacks','#A71930','#E3D4AD'],['atl','ATL','Atlanta Braves','#CE1141','#13274F'],['bal','BAL','Baltimore Orioles','#DF4601','#111111'],['bos','BOS','Boston Red Sox','#BD3039','#0C2340'],['chc','CHC','Chicago Cubs','#0E3386','#CC3433'],['chw','CWS','Chicago White Sox','#27251F','#C4CED4'],['cin','CIN','Cincinnati Reds','#C6011F','#111111'],['cle','CLE','Cleveland Guardians','#00385D','#E50022'],['col','COL','Colorado Rockies','#333366','#C4CED4'],['det','DET','Detroit Tigers','#0C2340','#FA4616'],['hou','HOU','Houston Astros','#002D62','#EB6E1F'],['kc','KC','Kansas City Royals','#004687','#BD9B60'],['laa','LAA','Los Angeles Angels','#BA0021','#003263'],['lad','LAD','Los Angeles Dodgers','#005A9C','#EF3E42'],['mia','MIA','Miami Marlins','#0077C8','#EF3340'],['mil','MIL','Milwaukee Brewers','#12284B','#FFC52F'],['min','MIN','Minnesota Twins','#002B5C','#D31145'],['nym','NYM','New York Mets','#002D72','#FF5910'],['nyy','NYY','New York Yankees','#0C2340','#C4CED4'],['oak','ATH','Athletics','#003831','#EFB21E'],['phi','PHI','Philadelphia Phillies','#E81828','#002D72'],['pit','PIT','Pittsburgh Pirates','#27251F','#FDB827'],['sd','SD','San Diego Padres','#2F241D','#FFC425'],['sf','SF','San Francisco Giants','#FD5A1E','#27251F'],['sea','SEA','Seattle Mariners','#0C2C56','#00A39B'],['stl','STL','St. Louis Cardinals','#C41E3A','#0C2340'],['tb','TB','Tampa Bay Rays','#092C5C','#8FBCE6'],['tex','TEX','Texas Rangers','#003278','#C0111F'],['tor','TOR','Toronto Blue Jays','#134A8E','#E8291C'],['wsh','WSH','Washington Nationals','#AB0003','#14225A']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='17 (Dec 27)';
+const APPV='18 (Dec 27)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -276,15 +280,77 @@ const save=()=>ls.set('bsb.game',S);
 const col=(t,g=S)=>TM[g.mlb&&g.mlb[t]]?TM[g.mlb[t]][3]:t?'#22408c':'#b3271e';
 function logo(ab){const t=TM[ab];if(!t)return '';
   return `<span class="lg${LOK.has(ab)?' ok':''}" style="--p:${t[3]};--s:${t[4]}" title="${t[2]}"><b>${t[1]}</b>${LBAD.has(ab)?'':`<img src="https://a.espncdn.com/i/teamlogos/mlb/500/${ab}.png" alt="" data-lg="${ab}">`}</span>`}
+/* ---------- luck (the same code in football, basketball and baseball) ----------
+   Every roll is compared with what those dice were worth on average from that spot, so a smart choice isn't counted as luck, only the roll.
+   S.lu.a[t] = {n: rolls, s: how far above or below average they add up to, v: the variance}, S.lu.r = the rare streaks. Rolls erased by a
+   timeout or a challenge still happened, so they still count. Undo takes them back. */
+const Luck=(()=>{
+  const ONE=[1,2,3,4,5,6].map(c=>[c,1/6]),TWO=[2,3,4,5,6,7,8,9,10,11,12].map(c=>[c,(6-Math.abs(7-c))/36]),RARE=1/75;
+  const get=S=>S.lu||(S.lu={a:[{n:0,s:0,v:0},{n:0,s:0,v:0}],c:[{},{}],r:[],p:0,m:''});
+  const rate=(q,pr)=>Math.min(1,(q[1]*36/21+2*pr)/(q[0]+2));
+  // Start from the dice habits each name showed in their last game here.
+  const seed=S=>S.names.map(n=>{const k=String(n).trim().toLowerCase(),g=H.filter(g=>g.lu&&g.lu.h&&g.names.some(x=>x.trim().toLowerCase()===k)).sort((a,b)=>b.at-a.at)[0],h=g&&g.lu.h[g.names.findIndex(x=>x.trim().toLowerCase()===k)],o={};
+    for(const i in h||{}){const f=Math.min(1,60/(h[i][0]||1));o[i]=h[i].map(x=>x*f)}return o});
+  const habit=(h,N)=>{const o={};for(const i of ['g','r','k','f'])if(h&&Array.isArray(h[i]))o[i]=[0,1].map(j=>+Math.max(0,N(h[i][j])).toFixed(1));return o};
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-d:d};
+  const pctOf=a=>a&&a.n>=5&&a.v>0?Math.max(1,Math.min(99,Math.round(100*Phi(a.s/Math.sqrt(a.v))))):null;
+  const word=p=>p==null?'Not enough rolls yet':p<=10?'Very unlucky':p<=30?'Unlucky':p<70?'About average':p<90?'Lucky':'Very lucky';
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return{ONE,TWO,
+    // A square was tapped in column c. 7 to 12 takes two dice; 1 to 6 could be either, unless the app rolled them (k dice). So how often this
+    // side has rolled two (judged by its 7s and up, for this kind of roll) sets how likely each was. Otherwise liking two dice would look like luck.
+    cols(S,t,id,c,k){if(k)return k===1?ONE:TWO;const L=get(S),h=(L.h||(L.h=seed(S)))[t],g=h.g||(h.g=[0,0]),pr=id==='g'?.5:rate(g,.5),q=h[id]||(h[id]=[0,0]);q[0]++;if(c>=7){q[1]++;return TWO.filter(x=>x[0]>=7).map(x=>[x[0],x[1]*36/21])}
+      const two=rate(q,pr),w=[1,2,3,4,5,6].map(i=>(1-two)/6+two*(i-1)/36),z=w.reduce((a,b)=>a+b,0);return w.map((x,i)=>[i+1,x/z])},
+    // The chance of an outcome on this roll. When it isn't clear how many dice were rolled, the likelier one, so odds are never oversold.
+    chance:(c,k,f)=>Math.max(...(k===1?[ONE]:k===2||c>=7?[TWO]:[ONE,TWO]).map(D=>D.reduce((a,[x,p])=>a+p*f(x),0))),
+    num:(c,k)=>k===2||c>=7?(6-Math.abs(7-c))/36:1/6,
+    // One roll by side t: what it was worth, and [value, chance] for everything it could have been.
+    add(S,t,val,dist){const m=dist.reduce((a,[v,p])=>a+v*p,0),q=get(S).a[t];q.n++;q.s+=val-m;q.v+=dist.reduce((a,[v,p])=>a+(v-m)*(v-m)*p,0)},
+    // Streaks: each of cs is [name, did it happen, its chance on this roll, words for n in a row]. Only the unlikely ones are kept.
+    streak(S,t,cs){const L=get(S),c=L.c[t];let best=null;
+      for(const [id,hit,p,say,same] of cs){let q=c[id];if(!hit){delete c[id];continue}
+        if(!q||q.w!==same)q=c[id]={n:0,p:1,w:same};q.n++;q.p*=Math.min(1,Math.max(p,1e-6));
+        if(q.n>1&&q.p<=(same?RARE/2:RARE)&&(!q.l||q.p<=q.l/2)&&(!best||q.p<best[0].p))best=[q,say]}
+      if(!best)return;const [q,say]=best,e={t,x:say(q.n),o:Math.round(1/q.p)},i=q.i!=null&&L.r[q.i]?q.i:L.r.length;
+      if(i<60){L.r[i]=e;q.i=i}q.l=q.p;L.p++;L.m=`${S.names[t]}: ${e.x}. Odds: 1 in ${e.o.toLocaleString()}`},
+    many:n=>['','','two','three','four','five','six','seven','eight','nine'][n]||String(n),
+    mark:S=>S&&S.lu?S.lu.p:0,
+    // Wait for a full-screen celebration to finish, or nobody would see it.
+    news(S,was,toast){if(S&&S.lu&&S.lu.p>was){const m=S.lu.m,go=()=>document.querySelector('.slam')?setTimeout(go,300):(toast(m),[...document.querySelectorAll('.toast')].pop()?.style.setProperty('z-index',999));setTimeout(go,900)}},
+    save:S=>S.lu?{a:S.lu.a.map(x=>({n:x.n,s:+x.s.toFixed(3),v:+x.v.toFixed(3)})),r:S.lu.r,h:(S.lu.h||[{},{}]).map(h=>habit(h,Number))}:null,
+    clean(l){if(!l||!Array.isArray(l.a))return null;const N=v=>Number.isFinite(+v)?+v:0;
+      return{a:[0,1].map(t=>{const x=l.a[t]||{};return{n:Math.max(0,N(x.n)),s:N(x.s),v:Math.max(0,N(x.v))}}),r:(Array.isArray(l.r)?l.r:[]).slice(0,60).filter(Boolean).map(e=>({t:e.t?1:0,x:String(e.x).slice(0,80),o:Math.max(1,Math.round(N(e.o)))})),h:[0,1].map(t=>habit((l.h||[])[t],N))}},
+    pctOf,word,
+    meter(name,a,many){const p=pctOf(a);return `<div class="lkr"><p><b>${esc(name)}</b><span>${word(p)}</span></p><div class="lkbar" role="meter" aria-label="Luck: ${esc(name)}, ${word(p)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p==null?50:p}">${p==null?'':`<i style="left:${p}%"></i>`}</div><p class="lke"><span>Unlucky</span><span>${p==null?'':`Better dice than ${p}% of ${many?'players':'games'}`}</span><span>Lucky</span></p></div>`},
+    list(r,names){return r.length?`<ul class="lkl">${r.map(e=>`<li><span>${names?`<b>${esc(names[e.t])}</b> `:''}${esc(e.x)}</span><span>1 in ${(+e.o).toLocaleString()}</span></li>`).join('')}</ul>`:''},
+    // The Stats tab and a finished game. Games from before this was added have nothing to show.
+    game(names,l){if(!l||!l.a||!(l.a[0].n+l.a[1].n))return '';const r=(l.r||[]).slice().sort((a,b)=>b.o-a.o);
+      return `<h3>Luck</h3><div class="lk">${[0,1].map(t=>this.meter(names[t],l.a[t])).join('')}<div class="lkx"><p><b>Rare streaks</b></p>${this.list(r,names)||'<p>None in this game. Streaks with odds of 1 in 75 or longer show up here.</p>'}</div></div>`},
+    // All of one name's games: gs = [[game, side], ...].
+    all(name,gs){const a={n:0,s:0,v:0},r=[];for(const [g,t] of gs)if(g.lu&&g.lu.a){const x=g.lu.a[t];a.n+=x.n;a.s+=x.s;a.v+=x.v;for(const e of g.lu.r||[])if(e.t===t)r.push(e)}
+      if(!a.n)return '';r.sort((x,y)=>y.o-x.o);return `<h3>Luck, all games</h3><div class="lk">${this.meter(name,a,1)}${r.length?`<div class="lkx"><p><b>Rarest streaks</b></p>${this.list(r.slice(0,5))}</div>`:''}</div>`}}})();
+const lkSame=(k,n,p,w)=>[k,true,p,x=>`${Luck.many(x)} ${n}s in a row (${w})`,n];
+// Runs a team can expect in the rest of the inning, by outs and bases, worked out from this board. Used only to judge luck.
+const LKR=[[.92,1.4,1.52,2.07,1.7,2.25,2.37,2.95],[.53,.86,.96,1.32,1.17,1.5,1.61,2.01],[.23,.4,.46,.64,.57,.74,.8,1]];
+const lkAt=(o,b)=>o>=3?0:LKR[o][b];
+const lkV=x=>{const q=moves(x,S.outs,S.b,S.sign),[n,r]=land(q,S.b),o=S.outs+q.o;return o>=3?0:r+lkAt(o,n)};
+const lkX=x=>x==='H'?(11*lkV('H')+lkV('F'))/12:lkV(x||'S'); // one homer in 12 is robbed; an unset custom square counts as a single
+function lkSwing(w,c){const o=S.h,k=nD||(S.def==='two'?2:S.def==='one'?1:0),x=at(w-1,c-1),D=Luck.cols(S,o,'g',c,k),R=S.pr?[w]:[1,2,3,4,5,6],hit=y=>/[SDTH]/.test(y||'S'),ch=f=>R.reduce((a,r)=>a+Luck.chance(c,k,j=>f(at(r-1,j-1)||'S')?1:0),0)/R.length;nD=0;
+  Luck.add(S,o,lkX(x),R.flatMap(r=>D.map(([j,p])=>[lkX(at(r-1,j-1)),p/R.length])));const row=(id,f,s)=>[id,f(x||'S'),ch(f),n=>`${Luck.many(n)} ${s} in a row`];
+  Luck.streak(S,o,[row('hr',y=>y==='H','home run rolls'),row('k',y=>y==='K','strikeouts'),row('bb',y=>y==='B','walks'),row('dp',y=>y==='J','double play rolls'),row('xb',y=>/[DTH]/.test(y),'extra-base hits'),row('h',hit,'hits'),row('out',y=>/[KGJFP]/.test(y),'outs'),
+    ...(S.pr?[]:[lkSame('w',w,1/6,'white die')]),lkSame('b',c,Luck.num(c,k),'black dice')])}
+// Any other die roll: p is the chance it works, a and b what it's worth when it does and doesn't.
+const lkTry=(t,ok,p,a,b)=>Luck.add(S,t,ok?a:b,[[a,p],[b,1-p]]);
+let nD=0; // how many black dice the app itself just rolled; 0 = real dice, so nobody knows
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2600)}
 // Every play goes through here: remember where we were, do it, save, redraw, then animate what happened (fx).
-function act(fn){if(!cAct)undo.push(JSON.stringify(S));if(undo.length>200)undo.shift();const was=S.phase,sc=S.score.slice(),st0=S.st.map(x=>({...x})),h0=S.h,i0=S.i,b0=S.b;fx=null;fn();swing(sc,st0,h0!==S.h);
+function act(fn){const lk0=Luck.mark(S);if(!cAct)undo.push(JSON.stringify(S));if(undo.length>200)undo.shift();const was=S.phase,sc=S.score.slice(),st0=S.st.map(x=>({...x})),h0=S.h,i0=S.i,b0=S.b;fx=null;fn();swing(sc,st0,h0!==S.h);
   if(S.phase==='bat'||S.phase==='over'){const l=S.log.filter(e=>e.team!=null&&!e.t.startsWith('Final:')).pop();if(l)l.wp=+homeWP().toFixed(3)}
   syncHist();save();render();const won=S.phase==='over'&&was!=='over',f=fx||{};
-  if(won)f.win=S.score[0]>S.score[1]?0:1;f.msgs=news(sc,h0,i0,b0,won);f.jam=jam(sc,h0,i0,b0);if(f.jam&&f.jam[2])f.msgs.push(f.jam[2]);f.sc=sc;f.t=h0;if(fx||won||f.msgs.length)play(f)}
+  if(won)f.win=S.score[0]>S.score[1]?0:1;f.msgs=news(sc,h0,i0,b0,won);f.jam=jam(sc,h0,i0,b0);if(f.jam&&f.jam[2])f.msgs.push(f.jam[2]);f.sc=sc;f.t=h0;if(fx||won||f.msgs.length)play(f);Luck.news(S,lk0,toast)}
 // A finished game is saved once; undoing past the last out takes it back out.
 function syncHist(){if(!S)return;const i=H.findIndex(g=>g.id===S.gid);
-  if(S.phase==='over'){const rec=copy({id:S.gid,at:S.at,names:S.names,mlb:S.mlb,score:S.score,line:S.line,n:S.n,st:S.st,dice:S.dice,cpu:S.cpu?{t:S.cpu.t,lv:S.cpu.lv}:undefined,sp:S.sp,field:S.field,win:S.score[0]>S.score[1]?0:1,log:S.log});
+  if(S.phase==='over'){const rec=copy({id:S.gid,at:S.at,names:S.names,mlb:S.mlb,score:S.score,line:S.line,n:S.n,st:S.st,dice:S.dice,lu:Luck.save(S),cpu:S.cpu?{t:S.cpu.t,lv:S.cpu.lv}:undefined,sp:S.sp,field:S.field,win:S.score[0]>S.score[1]?0:1,log:S.log});
     if(i<0){H.push(rec);toast('Game saved to your records')}else H[i]=rec;ls.set('bsb.history',H)}
   else if(i>=0){H.splice(i,1);ls.set('bsb.history',H)}}
 
@@ -318,7 +384,7 @@ const HOME=[75,92],BASE=[HOME,[95,72],[75,52],[55,72],HOME];
 function spot(x,d){const R=Math.random,a=((d-1)*26+(R()-.5)*18)*Math.PI/180,r=x==='H'?101:x==='T'?80+R()*5:x==='D'?66+R()*10:x==='S'?44+R()*14:x==='F'?56+R()*18:x==='P'?36+R()*16:/B[UP]/.test(x)?9+R()*5:24+R()*8;
   return[HOME[0]+Math.sin(a)*r,HOME[1]-Math.cos(a)*r].map(v=>+v.toFixed(1))}
 // Calling an error: S.er keeps the game as it was before a ball in play was turned into an out, so the call can take the out back.
-const before=(x,tag,k)=>{const {log:lg,sp,er,cu,names,field,...r}=S;return{...copy(r),x,tag,k,lg:lg.length,sn:sp.length}};
+const before=(x,tag,k)=>{const {lu,log:lg,sp,er,cu,names,field,...r}=S;return{...copy(r),x,tag,k,lg:lg.length,sn:sp.length}};
 function callErr(){const {x,tag,k,lg,sn,...r}=S.er;Object.assign(S,copy(r),{er:null,phase:'bat'});S.log.length=lg;S.sp.length=sn;S.ec[S.h]--;result('E',`${tag}: ${SAY[x]}, but ${S.names[S.h]} call an error`,{k,err:1});fx={...fx,pitch:false,say:'ERROR!'+(fx.runs?` +${fx.runs}`:'')}}
 // The batter's result: update the bases, outs, score and stats, and work out what to show.
 function result(x,tag,o2={}){const o=S.h,d=1-o;
@@ -343,11 +409,11 @@ function result(x,tag,o2={}){const o=S.h,d=1-o;
   if(b0===7&&q.o&&!runs)fx.sad=S.outs>=3?2:1;
   S.tag=false;settle(true)}
 // Two dice at the wall: ROB or more brings the ball back.
-function robHR(ok){const q=S.pend,d=1-S.h;S.pend=null;S.phase='bat';S.st[d].rba++;if(ok)S.st[d].rb++;result(ok?'F':'H',q.tag,{k:q.k,rob:q})}
+function robHR(ok){lkTry(1-S.h,ok,1/12,lkV('H'),lkV('F'));const q=S.pend,d=1-S.h;S.pend=null;S.phase='bat';S.st[d].rba++;if(ok)S.st[d].rb++;result(ok?'F':'H',q.tag,{k:q.k,rob:q})}
 // Letting a third out stand.
 function noErr(){const l=S.er.b===7;S.er=null;settle(true);if(l)fx={sad:2}}
 // The runner on third tries for home on a hit, or tags up on a fly.
-function sendHome(n){S.er=null;const o=S.h,s=S.st[o],nd=need(S.tag,S.on),b0=S.b;S.b&=3;s.snd++;
+function sendHome(n){S.er=null;lkTry(S.h,n>=need(S.tag,S.on),(7-need(S.tag,S.on))/6,1+lkAt(S.outs,S.b&3),lkAt(S.outs+1,S.b&3));const o=S.h,s=S.st[o],nd=need(S.tag,S.on),b0=S.b;S.b&=3;s.snd++;
   if(n>=nd){const r=addRuns(1,1);if(S.tag){s.sf++;s.ab--}log(`Sent home (rolled ${n}): safe!`,o,'score');fx={run:[3,4],b0,safe:1,say:'SAFE AT HOME!',runs:r}}
   else{S.outs++;s.snx++;log(`Sent home (rolled ${n}): out at the plate`,o,'bad');fx={run:[3,4],b0,safe:0,say:'OUT AT HOME!'}}
   S.tag=false;settle(true)}
@@ -355,13 +421,13 @@ const hold=()=>{S.er=null;log('Holds at third',S.h);S.tag=false;settle(true)};
 const lead=()=>S.b&2&&!(S.b&4)?2:S.b&1&&!(S.b&2)?1:0; // the runner who can steal or be picked off
 // The offense's answer, called with the ball on its way to the wall: this one can't be robbed.
 function noDoubt(){const q=S.pend,o=S.h;S.pend=null;S.phase='bat';S.oc[o]--;S.st[o].oc++;log('No-doubter: nobody can rob this one',o);result('H',q.tag,{k:q.k,rob:q});if(!fx.slam)fx.say='NO-DOUBTER!'}
-function steal(ok,n){S.er=null;const o=S.h,l=lead(),b0=S.b;S.oc[o]--;S.st[o].oc++;S.phase='bat';S.b&=~bit(l);const nx=ord(l+1),r=n?` (rolled ${n})`:'';
+function steal(ok,n){S.er=null;{const l=lead(),b=S.b&~bit(l);lkTry(S.h,ok,.5,lkAt(S.outs,b|bit(l+1)),lkAt(S.outs+1,b))}const o=S.h,l=lead(),b0=S.b;S.oc[o]--;S.st[o].oc++;S.phase='bat';S.b&=~bit(l);const nx=ord(l+1),r=n?` (rolled ${n})`:'';
   if(ok){S.b|=bit(l+1);S.st[o].sb++;log(`Steals ${nx}${r}`,o)}else{S.outs++;S.st[o].cs++;log(`Caught stealing ${nx}${r}`,o,'bad')}
   fx={steal:1,run:[l,l+1],b0,safe:ok,say:ok?'STOLEN BASE!':'CAUGHT STEALING!'};settle(false)}
 function useDef(){const d=1-S.h;S.dc[d]--;S.st[d].dc++;S.dcall=true;S.phase='bat'}
 // Fastball: the batter has to roll two dice. Curveball: only one.
 function setDef(k){useDef();S.def=k;log(k==='two'?'Fastball: 2 dice only':'Curveball: 1 die only',1-S.h);fx={say:NAME[k].toUpperCase()+'!'}}
-function pickoff(n){S.er=null;const d=1-S.h,l=lead(),b0=S.b;useDef();
+function pickoff(n){S.er=null;{const l=lead(),b=S.b&~bit(l),v=[-lkAt(S.outs+1,b),-lkAt(S.outs,b|bit(l+1)),-lkAt(S.outs,S.b)];Luck.add(S,1-S.h,v[n===6?0:n===1?1:2],[[v[0],1/6],[v[1],1/6],[v[2],4/6]])}const d=1-S.h,l=lead(),b0=S.b;useDef();
   if(n===6){S.b&=~bit(l);S.outs++;S.st[d].po++;log(`Pickoff at ${ord(l)} (rolled 6): got the runner!`,d,'score');fx={pick:l,run:[l,l],b0,safe:0,say:'PICKED OFF!'};settle(false)}
   else if(n===1){S.b=S.b&~bit(l)|bit(l+1);log('Pickoff throw gets away (rolled 1): the runner moves up',d,'bad');fx={pick:l,run:[l,l+1],b0,safe:1,say:'WILD THROW!'}}
   else{log(`Pickoff at ${ord(l)} (rolled ${n}): safe`,d);fx={pick:l,run:[l,l],b0,safe:1,say:'SAFE'}}}
@@ -370,9 +436,9 @@ function setSign(k){S.er=null;const o=S.h;S.oc[o]--;S.st[o].oc++;S.sign=k;S.phas
 function pinch(w){S.er=null;const o=S.h;S.ph[o]--;S.st[o].phu++;S.phx=true;S.pr=w;S.phase='bat';log(`Pinch hitter takes row ${w}`,o);fx={say:'PINCH HITTER'}}
 // A relief pitcher is the defense's version: it picks the row the batter is stuck with.
 function relief(w){const d=1-S.h;S.rp[d]--;S.st[d].rpu++;S.rpx=true;S.dcall=true;S.pr=w;S.phase='bat';log(`Relief pitcher: the batter gets row ${w}`,d);fx={say:'RELIEF PITCHER'}}
-function swingAt(w,k){const o=S.h;if(!S.pr)S.dice[o].w[w-1]++;S.dice[o].b[k-1]++;result(at(w-1,k-1),`${S.pr?'Row':'White'} ${w}, black ${k}`,{k})}
+function swingAt(w,k){const o=S.h;lkSwing(w,k);if(!S.pr)S.dice[o].w[w-1]++;S.dice[o].b[k-1]++;result(at(w-1,k-1),`${S.pr?'Row':'White'} ${w}, black ${k}`,{k})}
 const buntOut=n=>n===6?'S':n===1?'BP':'BU';
-const bunt=n=>result(buntOut(n),`Bunt (rolled ${n})`);
+const bunt=n=>{Luck.add(S,S.h,lkV(buntOut(n)),[1,2,3,4,5,6].map(i=>[lkV(buntOut(i)),1/6]));result(buntOut(n),`Bunt (rolled ${n})`)};
 // What each side may call right now.
 const can={err:()=>!!S.er&&S.ec[S.h]>0&&(S.phase==='send'||S.phase==='err'||S.phase==='bat'&&!S.decl&&!S.wr),steal:()=>S.oc[S.h]>0&&lead()>0&&!S.def&&!S.rpx&&!S.sign&&!S.decl,bunt:()=>S.oc[S.h]>0&&S.b>0&&S.outs<2&&!S.sign&&!S.def&&!S.phx&&!S.rpx,hr:()=>S.oc[S.h]>0&&S.b>0&&!S.sign&&!S.def&&!S.phx&&!S.rpx,ph:()=>S.ph[S.h]>0&&!S.phx&&!S.sign&&!S.def&&!S.rpx,
   pitch:()=>S.dc[1-S.h]>0&&!S.dcall&&S.sign!=='bunt',pick:()=>S.dc[1-S.h]>0&&!S.dcall&&lead()>0,
@@ -692,7 +758,7 @@ function wpChart(g){const p=[{v:.5,t:'First pitch',p:''}];for(const e of g.log)i
 const nn=(g,t)=>`${logo(g.mlb&&g.mlb[t])} ${esc(g.names[t])}`,num=v=>parseFloat(v);
 const cmp=(a,c,b)=>{const x=num(a),y=num(c);return b&&x!==y&&!isNaN(x)&&!isNaN(y)?(b*(x-y)>0?0:1):-1};
 function stats(g){const s=t=>g.st[t],head=`<thead><tr><th></th><th>${nn(g,0)}</th><th>${nn(g,1)}</th></tr></thead>`,row=(l,d,a,c,b)=>{const w=cmp(a,c,b);return `<tr><td>${l}${d?`<small>${d}</small>`:''}</td><td class="${w===0?'w':''}">${a}</td><td class="${w===1?'w':''}">${c}</td></tr>`};
-  return `<h3>Box score</h3><div class="scroll"><table>${head}<tbody>${BOX.map(([l,f,b])=>row(l,'',f(s(0),g,0),f(s(1),g,1),b)).join('')}</tbody></table></div>
+  return `${Luck.game(g.names,g.lu)}<h3>Box score</h3><div class="scroll"><table>${head}<tbody>${BOX.map(([l,f,b])=>row(l,'',f(s(0),g,0),f(s(1),g,1),b)).join('')}</tbody></table></div>
   <h3>Advanced</h3><div class="scroll"><table class="av">${head}<tbody>${ADV.map(([l,d,f,b])=>row(l,d,f(s(0)),f(s(1)),b)).join('')}</tbody></table></div>${wpChart(g)}
   <h3>Where the balls went</h3><div class="tbl">${field(g.field,g.mlb,{sp:g.sp||[],cs:t=>col(t,g)})}<div class="key">${[0,1].map(t=>`<span><i style="background:${col(t,g)}"></i>${esc(g.names[t])} hits</span>`).join('')}<span>× outs</span></div></div>${dice(g)}`}
 function bars(a){const mx=Math.max(1,...a);return `<div class="bars">${a.map((v,i)=>`<div class="bar"><b>${v||''}</b><i style="height:${70*v/mx}%"></i><span>${i+1}</span></div>`).join('')}</div>`}
@@ -709,6 +775,7 @@ function rulesV(){const sec=(t,a,o)=>`<details${o?' open':''}><summary>${t}</sum
   ${sec('Defense calls',['Each team gets 4 in a 9-inning game, 2 in a 5-inning game. One per batter, before the roll.','<b>Fastball:</b> the batter has to roll 2 dice. Good when a safe swing would hurt you, like with a runner on 3rd.','<b>Curveball:</b> the batter has to roll 1 die, so no home run. Good with two outs, when they want to swing big.','<b>Pickoff:</b> roll one die. 6 gets the runner, 1 is a wild throw and they move up.','<b>Relief pitcher</b> doesn’t use a call, but it’s still your one move for that batter. You get 2 (1 in a short game). You pick the row and the batter is stuck with it, like calling an audible on defense. You can’t bring one in against a pinch hitter or a bunt.','<b>Robbing a home run</b> isn’t a call. Every time a home run is hit, roll two dice: 11 or 12 pulls it back over the wall for a fly out. Anything else and it’s gone. If the offense calls a no-doubter, you don’t get to try.'])}
   ${sec('Winning',['Most runs after 9 innings, or 5 in a short game. If the home team is ahead it doesn’t bat in the last inning, and if it goes ahead there the game ends on the spot.','Tied? Extra innings start with a runner on 2nd, and each side gets one more offense call and one more defense call.'])}
   ${sec('Playing the computer',['Pick <b>vs Computer</b> at setup, then Rookie, Pro or All-Star. The level changes how well it decides. Its dice are always fair.','You can roll your own dice and tap the squares, or let the app roll for you.','When you bat, tap <b>Ready</b> so it can make its call, then roll. When it bats, tap <b>Let them hit</b> or make a call.','These games are saved under <b>vs Computer</b> on the Records tab.'])}
+  ${sec('Luck meter',['Every roll is compared with what those dice usually give from that spot, so only the dice count, not your decisions. Only your own rolls count.','50 is dead average. “Better dice than 80% of games” means very few games go that well.','Rare streaks pop up when they happen, but only with odds of 1 in 75 or longer, like rolling a 4 three times in a row (1 in 216). They’re listed on the Stats tab.','Rolls erased by a timeout still count, since they were really rolled. It never changes the game.'])}
   ${sec('Music',['The ballpark plays along when something happens: the organ between innings, “Take Me Out to the Ball Game” in the 7th, and rally music when a runner reaches 2nd or 3rd, the bases are loaded, a team scores 3 in an inning, or you’re down to your last inning and not ahead.','Turn all sound off from the ☰ menu.'])}
   ${sec('Momentum and win chance',['The momentum bar leans toward the team that’s rolling. It’s just for show and never changes the odds.','The win chance chart on the Stats tab is worked out from the real odds of this grid, with both sides playing well.'])}
   <p class="mut">A fan-made app. Not affiliated with Major League Baseball or The Board Haus.</p><p class="mut">Every sound is a real recording from Freesound, trimmed. Bat: “Hitting baseball w. wooden bat” by CGEffex (CC BY 4.0). Home run hit: that bat with “Softball/Baseball Hit” by bowlingballout. Glove: “Baseball Into Glove” by keus92. Umpire: “American Baseball The Umpire” by jcookvoice. Organ: “baseball organ”, recorded at Wrigley Field, by treblebooster. Home run crowd: “Crowd and field noise before and during homerun hit” by bmadore. Applause: “BaseballGameApplause” by eeease. Unhappy crowd: “Unhappy baseball crowd” by craigsmith. Dice: “Rolling Dice” by qubodup. Rally clapping: “bb-clapRhm” by jasinski. Bugle: “Baseball cavalry sting” by vckhaze. “Let’s go” chant, William Tell and “Take Me Out to the Ball Game” organ: “WALLA Ballpark” recordings by AshFox (CC BY 3.0). Ding on outs: “Glass Ding” by LoafDV (CC BY 4.0). Charge: “twocharges” by edbles (CC BY 3.0). The rest are CC0 except the bat.</p></section>`}
@@ -743,7 +810,7 @@ function recordsv(){
 function detail(a){const s=a.st,n=a.gp,r=[['Runs',a.r],['Runs allowed',a.ra],['At-bats',s.ab],['Hits',s.h],['Doubles',s.d],['Triples',s.t],['Home runs',s.hr],['Grand slams',s.slam],['Bases loaded',ma(s.lh,s.lab),pct(s.lh,s.lab)],['Runs batted in',s.rbi],['Walks',s.bb],['Strikeouts',s.k],['Double plays hit into',s.dp],['Left on base',s.lob],['Errors',s.e],['Stolen bases',ma(s.sb,s.sb+s.cs),pct(s.sb,s.sb+s.cs)],['Runners sent home',ma(s.snd-s.snx,s.snd),pct(s.snd-s.snx,s.snd)],['Sacrifice flies',s.sf],['Sacrifice bunts',s.sac],['Pinch hits',ma(s.phh,s.phu),pct(s.phh,s.phu)],['Pickoffs',s.po],['Relief pitcher outs',ma(s.rps,s.rpu),pct(s.rps,s.rpu)],['Home runs robbed',ma(s.rb,s.rba),pct(s.rb,s.rba)],['Shutouts',a.so],['Extra-inning games',a.xi]];
   return `<section class="card"><div class="ch"><h2>${esc(a.name)}</h2><button class="ghost" data-a="who" data-v="">Close</button></div><div class="kp"><div><b>${a.w}–${a.l}</b><span>record</span></div><div><b>${av(s.h,s.ab)}</b><span>batting average</span></div><div><b>${ops(s)}</b><span>OPS</span></div><div><b>${s.hr}</b><span>home runs</span></div><div><b>${a.hi}</b><span>most runs</span></div><div><b>${s.big}</b><span>biggest inning</span></div></div>
   <div class="scroll"><table><thead><tr><th></th><th>Total</th><th>Per game or %</th></tr></thead><tbody>${r.map(([l,v,p])=>`<tr><td>${l}</td><td>${v}</td><td>${p||pg(v,n)}</td></tr>`).join('')}</tbody></table></div>
-  <h3>Advanced</h3><div class="scroll"><table class="av"><tbody>${ADV.map(([l,d,f])=>`<tr><td>${l}<small>${d}</small></td><td>${f(s)}</td></tr>`).join('')}</tbody></table></div><h3>Dice, all games</h3>${dcard(a.dice)}
+  <h3>Advanced</h3><div class="scroll"><table class="av"><tbody>${ADV.map(([l,d,f])=>`<tr><td>${l}<small>${d}</small></td><td>${f(s)}</td></tr>`).join('')}</tbody></table></div>${Luck.all(a.name,a.games)}<h3>Dice, all games</h3>${dcard(a.dice)}
   <h3>Games</h3><ul class="gl">${a.games.map(([g,t])=>`<li><button data-a="game" data-v="${esc(g.id)}"><span>${day(g.at)} · ${g.win===t?'W':'L'}</span><b>${g.score[t]}–${g.score[1-t]} vs ${esc(g.names[1-t])}</b></button></li>`).join('')}</ul></section>`}
 function showGame(id){const g=H.find(x=>x.id===id);if(!g)return;
   dlg(`<h3>${esc(g.names[0])} ${g.score[0]} – ${g.score[1]} ${esc(g.names[1])}</h3><p class="mut">${day(g.at)} · ${g.line[0].length} innings</p>${board(g,false)}${stats(g)}<details><summary>Play by play</summary>${plays(g)}</details><div class="row"><button class="ghost" data-a="close">Close</button><button class="bad" data-a="delAsk" data-v="${esc(g.id)}">Delete this game</button></div>`,1)}
@@ -752,7 +819,7 @@ function cleanGame(g){const N=v=>Number.isFinite(+v)?+v:0,str=(v,n)=>String(v==n
   if(!g||!g.id||!Array.isArray(g.names)||!Array.isArray(g.score)||!Array.isArray(g.st)||!Array.isArray(g.line))return null;
   const st=two(t=>{const o=ST();for(const k in o)o[k]=N((g.st[t]||{})[k]);return o}),sc=two(t=>N(g.score[t]));if(sc[0]===sc[1])return null;
   const arr=(a,n)=>Array.from({length:n},(_,i)=>N((a||[])[i]));
-  return{id:str(g.id,40),at:N(g.at)||Date.now(),names:two(t=>str(g.names[t],16)||'Team'),mlb:two(t=>TM[(g.mlb||[])[t]]?g.mlb[t]:''),score:sc,line:two(t=>arr(g.line[t],Math.min(40,(g.line[t]||[]).length||0))),n:g.n===5?5:9,st,dice:two(t=>{const d=(g.dice||[])[t]||{};return{w:arr(d.w,6),b:arr(d.b,12)}}),...(g.cpu?{cpu:{t:g.cpu.t?1:0,lv:Math.max(0,Math.min(2,N(g.cpu.lv)))}}:{}),field:okF(g.field),
+  return{id:str(g.id,40),at:N(g.at)||Date.now(),names:two(t=>str(g.names[t],16)||'Team'),mlb:two(t=>TM[(g.mlb||[])[t]]?g.mlb[t]:''),score:sc,line:two(t=>arr(g.line[t],Math.min(40,(g.line[t]||[]).length||0))),n:g.n===5?5:9,st,dice:two(t=>{const d=(g.dice||[])[t]||{};return{w:arr(d.w,6),b:arr(d.b,12)}}),lu:Luck.clean(g.lu),...(g.cpu?{cpu:{t:g.cpu.t?1:0,lv:Math.max(0,Math.min(2,N(g.cpu.lv)))}}:{}),field:okF(g.field),
     sp:(Array.isArray(g.sp)?g.sp:[]).slice(0,600).map(s=>({t:s.t?1:0,x:N(s.x),y:N(s.y),r:'SDTHEGJFP'.includes(s.r)&&s.r?String(s.r)[0]:'G'})),win:sc[0]>sc[1]?0:1,
     log:(Array.isArray(g.log)?g.log:[]).slice(0,3000).map(e=>({t:str(e.t,200),team:e.team===0||e.team===1?e.team:null,k:['score','bad'].includes(e.k)?e.k:'',p:str(e.p,10),sc:arr(e.sc,2),...(e.wp!=null?{wp:Math.max(0,Math.min(1,N(e.wp)))}:{})}))}}
 function restore(f){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='baseball-dice'||!Array.isArray(d.history))throw 0;const ids=new Set(H.map(g=>g.id));let n=0;for(const x of d.history){const g=cleanGame(x);if(g&&!ids.has(g.id)){H.push(g);ids.add(g.id);n++}}ls.set('bsb.history',H);if(d.time&&+d.time.ms>timeLog().ms){const t=timeLog();ls.set('bsb.time',{...t,ms:+d.time.ms,since:Math.min(t.since,+d.time.since||t.since)})}render();toast(n?`${n} game${n===1?'':'s'} added`:'Nothing new in that backup')}catch(e){toast('That isn’t a Baseball Dice backup')}};r.readAsText(f)}
@@ -780,7 +847,7 @@ const face=(k,n)=>`<svg class="dc ${k}" viewBox="0 0 100 100" role="img" aria-la
 async function tray(D,label,who){const g=S.gid,still=matchMedia('(prefers-reduced-motion: reduce)').matches,cw=document.querySelector('.stage .cw');document.querySelectorAll('.tray').forEach(x=>x.remove());const e=document.createElement('div');e.className='tray';e.setAttribute('role','status');if(cw){const r=cw.getBoundingClientRect();e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px'}document.body.append(e);
   const draw=(f,l)=>{e.innerHTML=`<div>${D.map(([k,v])=>face(k,f?v:d6())).join('')}</div><b>${l}</b>`};snd('dice',.9);
   if(!still)for(let i=0;i<7;i++){draw(0,'&nbsp;');await wait(65)}draw(1,esc(label));e.classList.add('set');await wait(800);e.remove();if(!S||S.gid!==g)throw 'gone'}
-async function blacks(d,pre=''){const v=[d6()];if(d===2)v.push(d6());const k=v.reduce((a,b)=>a+b,0);await tray(v.map(x=>['b',x]),`${pre}Black ${k}`);return k}
+async function blacks(d,pre=''){nD=d;const v=[d6()];if(d===2)v.push(d6());const k=v.reduce((a,b)=>a+b,0);await tray(v.map(x=>['b',x]),`${pre}Black ${k}`);return k}
 // Can the person in the field still do anything worth waiting for?
 const mayDef=()=>can.pitch()||can.pick()||can.rp();
 // The next thing the computer has to do, or null if it's waiting for the player.

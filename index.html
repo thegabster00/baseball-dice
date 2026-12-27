@@ -230,7 +230,7 @@ body{transition:background .3s}
 // F fly out (runners can tag), P line out (nobody moves).
 // The board never changes during a game. Columns 1-6 are one die's; two dice reach 2-12. One die never homers, and every row has
 // a home run for two dice. Tuned by simulation: about 7 runs a team over 9 innings between experts.
-const MID=['D F G K J D K H K G F T','G B F S F J S P K P H K','S B G F K S J H F D K P','S P B G K D K S P H G T','B S F G F S H K G K F B','D F S F G K S K F P H B'].map(r=>r.split(' '));
+const MID=['D F G K J D H K K G F T','G B F S F J S P K P H K','S B G F K S J H F D K P','S P B G K D K S P H G T','B S F G F S H K G K F B','D F S F G K S K F P H B'].map(r=>r.split(' '));
 const CUSTOM=[[1,3],[2,9],[4,1]],cuI=(r,c)=>CUSTOM.findIndex(([a,b])=>a===r&&b===c);
 const EFF=['S','D','T','H','B','F','K','J'];
 const raw=(cu,r,c)=>{const i=cuI(r,c);return i<0?MID[r][c]:cu[i]};
@@ -262,7 +262,7 @@ const NAME={two:'Fastball',one:'Curveball',hr:'Hit-and-run',bunt:'Bunt'};
 // MLB teams (looks only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['ari','ARI','Arizona Diamondbacks','#A71930','#E3D4AD'],['atl','ATL','Atlanta Braves','#CE1141','#13274F'],['bal','BAL','Baltimore Orioles','#DF4601','#111111'],['bos','BOS','Boston Red Sox','#BD3039','#0C2340'],['chc','CHC','Chicago Cubs','#0E3386','#CC3433'],['chw','CWS','Chicago White Sox','#27251F','#C4CED4'],['cin','CIN','Cincinnati Reds','#C6011F','#111111'],['cle','CLE','Cleveland Guardians','#00385D','#E50022'],['col','COL','Colorado Rockies','#333366','#C4CED4'],['det','DET','Detroit Tigers','#0C2340','#FA4616'],['hou','HOU','Houston Astros','#002D62','#EB6E1F'],['kc','KC','Kansas City Royals','#004687','#BD9B60'],['laa','LAA','Los Angeles Angels','#BA0021','#003263'],['lad','LAD','Los Angeles Dodgers','#005A9C','#EF3E42'],['mia','MIA','Miami Marlins','#0077C8','#EF3340'],['mil','MIL','Milwaukee Brewers','#12284B','#FFC52F'],['min','MIN','Minnesota Twins','#002B5C','#D31145'],['nym','NYM','New York Mets','#002D72','#FF5910'],['nyy','NYY','New York Yankees','#0C2340','#C4CED4'],['oak','ATH','Athletics','#003831','#EFB21E'],['phi','PHI','Philadelphia Phillies','#E81828','#002D72'],['pit','PIT','Pittsburgh Pirates','#27251F','#FDB827'],['sd','SD','San Diego Padres','#2F241D','#FFC425'],['sf','SF','San Francisco Giants','#FD5A1E','#27251F'],['sea','SEA','Seattle Mariners','#0C2C56','#00A39B'],['stl','STL','St. Louis Cardinals','#C41E3A','#0C2340'],['tb','TB','Tampa Bay Rays','#092C5C','#8FBCE6'],['tex','TEX','Texas Rangers','#003278','#C0111F'],['tor','TOR','Toronto Blue Jays','#134A8E','#E8291C'],['wsh','WSH','Washington Nationals','#AB0003','#14225A']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='15 (Dec 26)';
+const APPV='16 (Dec 27)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
